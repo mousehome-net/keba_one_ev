@@ -151,6 +151,18 @@ class TestReplyMatching(unittest.TestCase):
     def test_only_wrong_replies_means_none(self):
         self.assertIsNone(self._send("report 2", [b'{"ID":3}']))
 
+    def test_empty_history_slot_means_no_entry(self):
+        # #15: 18 NUL bytes on a ONE_EV without sessions; an empty datagram
+        # for an unused slot on the maintainer's ONE_EV.
+        for payload in (b"\x00" * 18, b""):
+            with self.assertNoLogs(self.udp._LOGGER.name, level="ERROR"):
+                self.assertEqual(self._send("report 101", [payload]), {}, payload)
+        self.assertEqual(self._send("report 130", [b""]), {})
+
+    def test_nul_reply_to_live_report_is_still_a_failure(self):
+        with self.assertLogs(self.udp._LOGGER, level="ERROR"):
+            self.assertIsNone(self._send("report 2", [b"\x00" * 18]))
+
     def test_status_push_before_control_ack_is_skipped(self):
         self.assertEqual(self._send("curr 10000", [b'{"Max curr":10000}', b"TCH-OK: done"]), {})
 

@@ -133,6 +133,11 @@ class TestLastSession(unittest.TestCase):
     def test_no_report_means_no_summary(self):
         self.assertIsNone(self.session.last_session_summary(None))
 
+    def test_empty_history_slot_means_no_summary(self):
+        # udp returns {} for an empty slot (#15); the coordinator then stores
+        # no last session and does not ask again for the same session ID.
+        self.assertIsNone(self.session.last_session_summary({}))
+
 
 if __name__ == "__main__":
     unittest.main()

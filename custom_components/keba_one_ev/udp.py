@@ -40,6 +40,11 @@ def _report_id(command: str) -> str | None:
     return None
 
 
+def _is_history_report(report: str) -> bool:
+    """report 101-130: the session history (KEBA guide 4.2.4)."""
+    return report.isdigit() and 101 <= int(report) <= 130
+
+
 def _accept(command: str, text: str) -> tuple[bool, dict | None]:
     """Decide whether a datagram is the reply to `command`.
 
@@ -55,6 +60,11 @@ def _accept(command: str, text: str) -> tuple[bool, dict | None]:
         if text.lstrip().startswith("{"):
             return False, None  # a pushed status message, not our reply
         return True, json.loads(text)
+    if _is_history_report(report) and not text.strip("\x00 \r\n\t"):
+        # A history slot without a session: an empty datagram on the
+        # maintainer's ONE_EV, 18 NUL bytes on another one with no session
+        # yet (issue #15). That is a valid answer ("no entry"), not an error.
+        return True, {}
     reply = json.loads(text)
     if str(reply.get("ID")) != report:
         return False, None  # another report or a status push
