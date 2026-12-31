@@ -326,8 +326,15 @@ charging. The central system address is changed in the charger's web interface,
 which the maintainer's `ONE_EV` unit does not have (no open TCP ports, and its
 back office is a `*.wevo.energy` host instead of `csms.solaredge.com`). Trade-offs
 named in that guide: no phase switching without the SolarEdge cloud (three-phase
-only, at least about 4.1 kW), no firmware updates from SolarEdge, and sessions
-that started before the charger connected to the local server cannot be stopped.
+only, at least about 4.1 kW), and sessions that started before the charger
+connected to the local server cannot be stopped. The charger leaves the SolarEdge
+cloud, but nfaa183's [ha-solaredge-ocpp-client](https://github.com/nfaa183/ha-solaredge-ocpp-client)
+app can report it to SolarEdge from the Home Assistant data, so it stays visible
+in the SolarEdge app; commands from the SolarEdge app do not reach the charger.
+Both need the KEBA web interface (OCPP page, for the app also a root certificate),
+so they apply to the KEBA variant only. You have it if `report 1` returns a
+`Product` starting with `KC-P30` and a `Firmware` starting with `P30`; the
+`ONE_EV` variant (firmware `04.00.xx`) has no web interface.
 If OCPP sets the current, leave this integration's *Charging Current* slider
 alone (or disable it), so that only one side sets a limit.
 
