@@ -77,7 +77,11 @@
       "com_module_present": { "name": "COM-Modul vorhanden" }
     },
     "number": {
-      "charging_current": { "name": "Ladestrom" }
+      "charging_current": { "name": "Ladestrom" },
+      "charging_energy_target": { "name": "Ladeenergie-Ziel" }
+    },
+    "switch": {
+      "charging_enabled": { "name": "Laden freigegeben" }
     },
     "button": {
       "unlock_cable": { "name": "Kabel entsperren" }

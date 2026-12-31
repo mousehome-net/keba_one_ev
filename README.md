@@ -32,6 +32,8 @@ Communicates directly via the **KEBA UDP protocol** on the local network — no 
 | Sensor | Firmware | ☑ disabled |
 | Sensor | Error Code 1 / 2 | ☑ disabled |
 | Number | Charging Current (slider from 6 A up to the hardware limit the charger reports, e.g. 16 or 32 A) | ✅ enabled |
+| Switch | Charging Enabled (`ena`) — **KEBA KC-P30 only** (pre-release, see below) | ✅ enabled |
+| Number | Charging Energy Target (kWh, `setenergy`, 0 = no limit) — **KEBA KC-P30 only** (pre-release) | ✅ enabled |
 | Button | Unlock Cable | ✅ enabled |
 
 Entities keep their last value over one or two failed polls in a row (for example on a
@@ -60,6 +62,23 @@ current also by a user on FW 04.00.42:
 | Unlock cable | ⚠️ no effect during a session | Replies `TCH-OK`, but with a session running the cable stayed locked (`Plug` 7) and charging continued. Not tested while idle. |
 
 Entities marked ⚠️ may change or be removed once their behaviour is confirmed.
+
+**On a KEBA KC-P30** (`report 1` shows a `Product` starting with `KC-P30`, see
+[Protocol Background](#protocol-background)) users verified more (#5, #12), so
+from v1.10.0 (first as a pre-release) the integration adds two controls there,
+and only there:
+
+| Action | Verified | Notes |
+|--------|----------|-------|
+| Stop / allow charging (*Charging Enabled*, `ena 0` / `ena 1`) | ✅ `ena 0` stops the charge (P30 v3.10.53 in #5, x-series 2.1.1 / P30 v 3.11.84 in #12) | After `ena 1` some cars do not resume on their own: a Tesla outside its charging schedule treated `ena 0` like an unplug (#12). For a pause that keeps the session open, lower the charging current instead. |
+| Energy target (`setenergy`) | ✅ ends the charge when the target is reached (P30 v3.10.53, #5) | Then `Enable user` is 0 and *Charging Enabled* shows off; `ena 1` allows charging again, `setenergy 0` alone does not. KEBA: set it during a session, it is reset when the plug is pulled. |
+
+The two controls are not created on the `ONE_EV`, where both commands were
+tested without effect.
+
+To try a pre-release from the Marketplace: **Settings → Devices & Services →
+Marketplace →** the *SolarEdge One EV Charger* device, enable its
+*Pre-release* switch entity and turn it on.
 
 ### Automation tips
 
@@ -197,8 +216,8 @@ Response:   JSON object
 | Command | Effect | Status on tested firmware |
 |---------|--------|---------------------------|
 | `curr <mA>` | Set charging current limit (6000–16000) | ✅ works; `0` does not pause a session |
-| `setenergy <0.1 Wh>` | Per-session energy target (0 = no limit), not used by this integration | ❌ value is accepted, but a session is not stopped |
-| `ena 1` / `ena 0` | Enable / disable charging, not used by this integration | ❌ no effect on any tested firmware |
+| `setenergy <0.1 Wh>` | Per-session energy target (0 = no limit); used on KC-P30 only | ❌ on `ONE_EV`: accepted, but a session is not stopped. ✅ on KC-P30 (#5): ends the charge at the target |
+| `ena 1` / `ena 0` | Enable / disable charging; used on KC-P30 only | ❌ on `ONE_EV`: no effect. ✅ on KC-P30 (#5, #12): `ena 0` stops the charge |
 | `xswitchphase 1` / `xswitchphase 3` | Switch to 1-phase / 3-phase mode | ❌ no effect (tested with an active session) |
 | `unlock` | Release the cable lock | ⚠️ accepted, no effect during a session; not tested while idle |
 | `currtime <mA> <s>` | Per the KEBA guide: apply the current after `<s>` seconds, not permanent (reset when the plug is pulled); `currtime 0 1` should stop charging. Not used by this integration | ❌ no lasting effect on FW 04.00.70: `currtime 12000 10` is acknowledged but ignored, `currtime 0 1` pauses for about 15 s and charging then resumes by itself |
@@ -254,7 +273,8 @@ and [issue #12](https://github.com/mousehome-net/keba_one_ev/issues/12).
 | SolarEdge ONE EV (EV Pro), user report in [#12](https://github.com/mousehome-net/keba_one_ev/issues/12) | 04.00.42 | ✅ Reading works; `curr` verified in an active session |
 | SolarEdge ONE EV Charger (`ONE_EV`), user report in [#10](https://github.com/mousehome-net/keba_one_ev/issues/10) | 04.00.70 | ✅ Reading works; `curr` verified in an active session |
 | SolarEdge ONE EV Charger — community confirmed (earlier README entry, source not documented) | 04.00.44 | ✅ Working |
-| SolarEdge Home EV Charger `KC-P30-EC2404B2-E00-SL` (single-phase), user report in [#5](https://github.com/mousehome-net/keba_one_ev/issues/5) | P30 v3.10.53 | ✅ Setup works, entities have values (DSW1.3 ON, over WiFi) |
+| SolarEdge Home EV Charger `KC-P30-EC2404B2-E00-SL` (single-phase), user report in [#5](https://github.com/mousehome-net/keba_one_ev/issues/5) | P30 v3.10.53 | ✅ Setup works, entities have values (DSW1.3 ON, over WiFi); `setenergy` ends the charge, `ena 1` resumes |
+| SolarEdge-branded KEBA `KC-P30-EC2404B2-E00-SL` x-series (three-phase, web interface), user report in [#12](https://github.com/mousehome-net/keba_one_ev/issues/12) | x-series 2.1.1, UDP `P30 v 3.11.84` | ✅ Reading works; `ena 0` stops the charge (car did not resume by itself after `ena 1`) |
 
 Other chargers that speak the same UDP protocol may work too, but have not been tested.
 

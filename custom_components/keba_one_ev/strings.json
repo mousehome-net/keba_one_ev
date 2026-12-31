@@ -77,7 +77,11 @@
       "com_module_present": { "name": "COM Module Present" }
     },
     "number": {
-      "charging_current": { "name": "Charging Current" }
+      "charging_current": { "name": "Charging Current" },
+      "charging_energy_target": { "name": "Charging Energy Target" }
+    },
+    "switch": {
+      "charging_enabled": { "name": "Charging Enabled" }
     },
     "button": {
       "unlock_cable": { "name": "Unlock Cable" }

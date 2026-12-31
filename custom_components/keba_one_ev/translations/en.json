@@ -77,7 +77,11 @@
       "error2": { "name": "Error Code 2" }
     },
     "number": {
-      "charging_current": { "name": "Charging Current" }
+      "charging_current": { "name": "Charging Current" },
+      "charging_energy_target": { "name": "Charging Energy Target" }
+    },
+    "switch": {
+      "charging_enabled": { "name": "Charging Enabled" }
     },
     "button": {
       "unlock_cable": { "name": "Unlock Cable" }

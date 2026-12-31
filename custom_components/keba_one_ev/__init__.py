@@ -2,14 +2,15 @@
 
 Integrates the SolarEdge ONE EV Charger (and other chargers speaking the KEBA UDP
 protocol) into Home Assistant. Provides sensors, binary sensors, a current slider
-and a cable-unlock button.
+and a cable-unlock button; on KEBA KC-P30 chargers also a charging switch and
+an energy target.
 
 Setup flow:
   1. User adds the integration via the UI (config_flow.py).
   2. async_setup_entry() creates a KebaCoordinator and performs the first data fetch.
   3. The coordinator is stored in hass.data[DOMAIN][entry.entry_id] so all entity
      platforms can access it without creating additional connections.
-  4. All platforms (binary_sensor, sensor, number, button) are forwarded to their
+  4. All platforms (binary_sensor, sensor, number, switch, button) are forwarded to their
      respective modules.
 """
 from __future__ import annotations
@@ -33,7 +34,7 @@ from .coordinator import KebaCoordinator
 _LOGGER = logging.getLogger(__name__)
 
 # All platforms provided by this integration
-PLATFORMS = ["binary_sensor", "sensor", "number", "button"]
+PLATFORMS = ["binary_sensor", "sensor", "number", "switch", "button"]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
